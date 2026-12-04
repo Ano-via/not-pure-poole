@@ -5182,13 +5182,12 @@ function filter(keyword) {
 }
 
 function real_numfilter() {
+    document.getElementById('pokeTable').style.display = '';
     currentNumFilter =
         document.getElementById("numfilter").value.trim();
     applyFilters();
-    document.getElementById("numfilter1").value = "-";
-    applyFilters1();
-    document.getElementById("numfilter2").value = "-";
-    applyFilters2();
+    document.getElementById('pokeTable1').style.display = 'none';
+    document.getElementById('pokeTable2').style.display = 'none';
 }
 function resetFilters() {
     currentWayFilter = "";
@@ -5251,13 +5250,12 @@ function applyFilters2() {
     });
 }
 function real_numfilter1() {
+    document.getElementById('pokeTable1').style.display = 'none';
     currentNumFilter =
         document.getElementById("numfilter1").value.trim();
     applyFilters1();
-    document.getElementById("numfilter2").value = "-";
-    applyFilters2();
-    document.getElementById("numfilter").value = "-";
-    applyFilters();
+    document.getElementById('pokeTable2').style.display = 'none';
+    document.getElementById('pokeTable').style.display = 'none';
 }
 function resetFilters1() {
     currentWayFilter = "";
@@ -5270,13 +5268,12 @@ function resetFilters1() {
     applyFilters1();
 }
 function real_numfilter2() {
+    document.getElementById('pokeTable2').style.display = '';
     currentNumFilter =
         document.getElementById("numfilter2").value.trim();
     applyFilters2();
-    document.getElementById("numfilter1").value = "-";
-    applyFilters1();
-    document.getElementById("numfilter").value = "-";
-    applyFilters();
+    document.getElementById('pokeTable1').style.display = 'none';
+    document.getElementById('pokeTable').style.display = 'none';
 }
 function resetFilters2() {
     currentWayFilter = "";
