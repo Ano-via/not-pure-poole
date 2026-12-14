@@ -120,7 +120,7 @@ date: 2026-07-24 11:16 +0800
             <th>捕获方式</th>
         </tr>
     </thead>
-    <tbody>
+    <tbody id="pokeTable">
         <tr>
             <td>001</td>
             <td><img src="https://www.serebii.net/swordshield/pokemon/001.png"></td>
