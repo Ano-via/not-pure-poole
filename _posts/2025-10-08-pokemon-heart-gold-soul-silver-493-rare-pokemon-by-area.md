@@ -61159,30 +61159,51 @@ date: 2025-10-08 11:15 +0800
 let currentWayFilter = "";
 let currentNumFilter = "";
 
-function applyFilters() {
+let rowCache = null;
+let rafId = null;
+
+function getRowCache() {
+    if (rowCache) return rowCache;
+
     const rows = document.querySelectorAll("#pokeTable tr");
+    rowCache = Array.from(rows, row => {
+        const cells = row.cells;
+        return {
+            row,
+            num: cells[0] ? cells[0].textContent : "",
+            way: cells[3] ? cells[3].textContent : ""
+        };
+    });
+    return rowCache;
+}
+
+function runFilters() {
+    rafId = null;
+    const cache = getRowCache();
 
     const numKeywords = currentNumFilter
-        ? currentNumFilter.split(/[,，/|;；]+/)
+        ? currentNumFilter.split(/[,，/|;；]+/).map(k => k.trim()).filter(Boolean)
         : [];
 
-    rows.forEach(row => {
-        const num = row.cells[0].innerText;
-        const way = row.cells[3].innerText;
+    const hasWayFilter = currentWayFilter !== "";
+    const hasNumFilter = numKeywords.length > 0;
 
-        // 方式筛选
-        const wayMatch =
-            currentWayFilter === "" ||
-            way.includes(currentWayFilter);
+    for (let i = 0; i < cache.length; i++) {
+        const item = cache[i];
 
-        // 编号筛选
-        const numMatch =
-            currentNumFilter === "" ||
-            numKeywords.some(k => num.includes(k));
+        const wayMatch = !hasWayFilter || item.way.includes(currentWayFilter);
+        const numMatch = !hasNumFilter || numKeywords.some(k => item.num.includes(k));
 
-        // 两个条件同时满足
-        row.style.display = wayMatch && numMatch ? "" : "none";
-    });
+        const nextDisplay = wayMatch && numMatch ? "" : "none";
+        if (item.row.style.display !== nextDisplay) {
+            item.row.style.display = nextDisplay;
+        }
+    }
+}
+
+function applyFilters() {
+    if (rafId !== null) return;
+    rafId = requestAnimationFrame(runFilters);
 }
 
 function filter(keyword) {
@@ -61191,18 +61212,15 @@ function filter(keyword) {
 }
 
 function real_numfilter() {
-    currentNumFilter =
-        document.getElementById("numfilter").value.trim();
+    currentNumFilter = document.getElementById("numfilter").value.trim();
     applyFilters();
 }
+
 function resetFilters() {
     currentWayFilter = "";
     currentNumFilter = "";
 
-    // 清空输入框
     document.getElementById("numfilter").value = "";
-
-    // 显示全部
     applyFilters();
 }
 </script>
