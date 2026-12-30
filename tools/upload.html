@@ -398,7 +398,15 @@ permalink: upload.html
     });
 
     drop.addEventListener("drop", e => {
-        addFiles(e.dataTransfer.files);
+        e.preventDefault();
+
+        const files = e.dataTransfer.files;
+        if (!files.length) return;
+
+        addFiles(files);
+
+        // 拖拽完成后自动上传
+        startUpload();
     });
 
     function fileToBase64(file) {
@@ -488,7 +496,31 @@ permalink: upload.html
             render();
         }
     }
+    function showCopied(button) {
+        // 保存原始文字和样式
+        if (!button.dataset.originalText) {
+            button.dataset.originalText = button.textContent;
+        }
 
+        // 清除之前的恢复定时器
+        if (button._copyTimer) {
+            clearTimeout(button._copyTimer);
+        }
+
+        button.textContent = "✅️已复制";
+        button.style.backgroundColor = "#16a34a";
+        button.style.color = "#ffffff";
+        button.style.borderColor = "#16a34a";
+
+        // 3秒后恢复
+        button._copyTimer = setTimeout(() => {
+            button.textContent = button.dataset.originalText;
+            button.style.backgroundColor = "";
+            button.style.color = "";
+            button.style.borderColor = "";
+            button._copyTimer = null;
+        }, 3000);
+    }
     async function copyText(text) {
         try {
             await navigator.clipboard.writeText(text);
@@ -561,7 +593,29 @@ permalink: upload.html
                 const copy = document.createElement("button");
                 copy.className = "mfu-copy-btn";
                 copy.textContent = "复制";
-                copy.addEventListener("click", () => copyText(item.url));
+
+                copy.addEventListener("click", async () => {
+                    try {
+                        await copyText(item.url);
+
+                        copy.textContent = "✅️已复制";
+                        copy.style.backgroundColor = "#16a34a";
+                        copy.style.color = "#fff";
+                        copy.style.borderColor = "#16a34a";
+
+                        clearTimeout(copy._timer);
+
+                        copy._timer = setTimeout(() => {
+                            copy.textContent = "复制";
+                            copy.style.backgroundColor = "";
+                            copy.style.color = "";
+                            copy.style.borderColor = "";
+                        }, 3000);
+
+                    } catch (err) {
+                        console.error("复制失败：", err);
+                    }
+                });
 
                 link.append(url, copy);
                 div.appendChild(link);
