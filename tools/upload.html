@@ -670,10 +670,16 @@ permalink: upload.html
         if (!links) return;
 
         await copyText(links);
-        copyAllBtn.textContent = "已复制！";
+        copyAllBtn.textContent = "✅️已复制全部链接";
+        copyAllBtn.style.backgroundColor = "#16a34a";
+        copyAllBtn.style.color = "#fff";
+        copyAllBtn.style.borderColor = "#16a34a";
 
         setTimeout(() => {
             copyAllBtn.textContent = "复制全部链接";
+            copyAllBtn.style.backgroundColor = "";
+            copyAllBtn.style.color = "";
+            copyAllBtn.style.borderColor = "";
         }, 1500);
     });
 
